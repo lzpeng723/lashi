@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>💩 拉屎打卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FAF7F2;
+  --bg2: #F0EBE3;
+  --card: #FFFFFF;
+  --green: #3DBE6C;
+  --green2: #2EA35A;
+  --green-glow: rgba(61,190,108,.35);
+  --text: #2C2416;
+  --text2: #7A6A52;
+  --accent: #E8913A;
+  --border: rgba(44,36,22,.08);
+  --shadow: 0 4px 24px rgba(44,36,22,.08);
+  --radius: 20px;
+  --phone-w: min(430px, 100vw);
+  --phone-h: calc(var(--phone-w) * 1.9);
+}
+
+/* PC: show current time */
+.greeting-time {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.site-credit {
+  font-size: 10px;
+  color: var(--text2);
+  text-align: center;
+  padding: 6px 0 2px;
+  opacity: 0.6;
+  letter-spacing: 0.5px;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height:100vh;
+}
+
+.phone-frame {
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  overflow: hidden;
+  position: relative;
+  display:flex; flex-direction:column;
+}
+
+/* ── Page Content ── */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.page-header {
+  padding: 16px 20px 12px;
+  flex-shrink: 0;
+}
+.page-header .greeting {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 400;
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.page-header .title-row {
+  display:flex; align-items:center; gap:8px;
+}
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.1;
+}
+.page-header .title-emoji {
+  font-size: 22px;
+  animation: bounce 2s ease infinite;
+}
+@keyframes bounce {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-5px); }
+}
+
+/* ── Records Area (50%) ── */
+.records-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.records-area::-webkit-scrollbar { width: 4px; }
+.records-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Global scrollbar style */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+.record-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+.record-card .rc-top {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom: 6px;
+}
+.record-card .rc-person {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.record-card .rc-date {
+  font-size: 11px;
+  color: var(--text2);
+}
+.record-card .rc-time {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.record-card .rc-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.record-card .rc-comment {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  word-break: break-all;
+}
+.record-card .rc-emoji {
+  font-size: 13px;
+  margin-right: 4px;
+}
+.record-card .rc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.record-card .rc-delete {
+  background: #FF5252;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.record-card .rc-delete:hover {
+  background: #FF1744;
+  transform: scale(1.05);
+}
+.record-card .rc-delete:active {
+  transform: scale(0.95);
+}
+.empty-state {
+  text-align:center;
+  padding: 40px 20px;
+  color: var(--text2);
+}
+.empty-state .empty-emoji {
+  font-size: 56px;
+  margin-bottom: 12px;
+  opacity: .6;
+}
+.empty-state p { font-size:14px; line-height:1.6; }
+
+/* ── Bottom Zone (50%) ── */
+.bottom-zone {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 24px;
+  gap: 14px;
+  background: linear-gradient(to top, var(--bg) 80%, transparent);
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Green Circle Button ── */
+.big-btn {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: radial-gradient(circle at 38% 32%, #4FE07A, var(--green));
+  box-shadow:
+    0 0 0 6px var(--green-glow),
+    0 8px 32px rgba(61,190,108,.5),
+    inset 0 2px 4px rgba(255,255,255,.3);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap: 2px;
+  transition: transform .18s, box-shadow .18s;
+  animation: pulse-ring 2.5s ease-in-out infinite;
+  position: relative;
+}
+@keyframes pulse-ring {
+  0%,100% { box-shadow: 0 0 0 6px var(--green-glow), 0 8px 32px rgba(61,190,108,.5), inset 0 2px 4px rgba(255,255,255,.3); }
+  50% { box-shadow: 0 0 0 14px rgba(61,190,108,.15), 0 8px 32px rgba(61,190,108,.6), inset 0 2px 4px rgba(255,255,255,.3); }
+}
+.big-btn:hover { transform:scale(1.08); }
+.big-btn:active { transform:scale(.95); }
+.big-btn .btn-icon { font-size:40px; line-height:1; }
+.big-btn .btn-label { font-size:14px; font-weight:900; color:#fff; letter-spacing:.1em; font-family:'Noto Sans SC',sans-serif; text-shadow:0 2px 4px rgba(0,0,0,.2); }
+
+.hint-text {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 400;
+}
+
+/* ── Modal Overlay ── */
+.modal-overlay {
+  position: absolute; inset:0;
+  background: rgba(0,0,0,.45);
+  display:flex; align-items:center; justify-content:center;
+  z-index: 100;
+  opacity:0; pointer-events:none;
+  transition: opacity .25s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.show { opacity:1; pointer-events:all; }
+.modal-box {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 28px 24px;
+  width: 88%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  transform: scale(.9);
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-overlay.show .modal-box { transform: scale(1); }
+.modal-box h2 {
+  font-size: 18px; font-weight: 900;
+  color: var(--text);
+  text-align:center;
+  margin-bottom: 18px;
+}
+.modal-box .modal-emoji { text-align:center; font-size:40px; margin-bottom: 10px; display:block; }
+
+/* ── Name Input ── */
+.name-input {
+  width:100%;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 16px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg2);
+  outline: none;
+  text-align: center;
+  margin-bottom: 14px;
+  transition: border-color .2s;
+}
+.name-input:focus { border-color: var(--green); }
+.name-input::placeholder { color: var(--text2); }
+
+.modal-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+.modal-btn:active { transform: scale(.97); }
+.modal-btn.primary { background: var(--green); color: white; }
+.modal-btn.secondary { background: var(--bg2); color: var(--text2); margin-top: 8px; }
+
+/* ── Delete btn ── */
+/* ── Stats Row ── */
+.stats-mini {
+  display:flex; justify-content:center; gap:24px;
+  margin-bottom: 4px;
+}
+.stats-mini .stat-item {
+  text-align:center;
+}
+.stats-mini .stat-n {
+  font-size: 18px; font-weight: 900; color: var(--text);
+}
+.stats-mini .stat-l {
+  font-size: 10px; color: var(--text2);
+}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <!-- PAGE 1: Home -->
+  <div class="page" id="pageHome">
+    <div class="page-header">
+      <div class="greeting" id="greeting"><span>早上好</span><span class="greeting-time" id="greetingTime"></span></div>
+      <div class="title-row">
+        <h1 id="headerTitle">拉屎打卡</h1>
+        <span class="title-emoji">💩</span>
+      </div>
+    </div>
+
+    <div class="records-area" id="recordsArea">
+      <!-- records injected here -->
+    </div>
+
+    <div class="bottom-zone">
+      <div class="stats-mini">
+        <div class="stat-item"><div class="stat-n" id="statTotal">0</div><div class="stat-l">总次数</div></div>
+        <div class="stat-item"><div class="stat-n" id="statStreak">0</div><div class="stat-l">连续天数</div></div>
+      </div>
+      <button class="big-btn" id="btnStart" onclick="startPoop()">
+        <span class="btn-icon">💩</span>
+        <span class="btn-label">开始</span>
+      </button>
+      <p class="hint-text">点击开始记录拉屎</p>
+      <div class="site-credit">由 lzpeng723 制作</div>
+    </div>
+
+    <!-- Name Modal -->
+    <div class="modal-overlay" id="modalName">
+      <div class="modal-box">
+        <span class="modal-emoji">👋</span>
+        <h2>欢迎使用拉屎打卡！</h2>
+        <input type="text" class="name-input" id="inputName" placeholder="请输入你的名字" maxlength="10"/>
+        <button class="modal-btn primary" onclick="saveName()">开始打卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Recording -->
+  <div class="page" id="pageRecord" style="display:none;">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;">
+      <button onclick="goBackHome()" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .2s;" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background='none'">←</button>
+      <div style="flex:1;text-align:center;">
+        <div class="greeting" id="greeting2"><span>上午好</span><span class="greeting-time" id="greetingTime2"></span></div>
+        <div class="title-row" style="justify-content:center;">
+          <h1 style="font-size:18px;">正在记录...</h1>
+          <span class="title-emoji" style="font-size:18px;">⏱️</span>
+        </div>
+      </div>
+      <div style="width:36px;"></div>
+    </div>
+
+    <!-- Comment Input (Fixed Top) -->
+    <div style="flex-shrink:0;padding:8px 16px;background:var(--bg);">
+      <div style="background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 4px 24px rgba(44,36,22,.08);border:1px solid rgba(44,36,22,.08);">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">💬 发表评论</div>
+        <textarea id="inputComment" placeholder="记录此刻的想法..." style="width:100%;border:none;outline:none;resize:none;font-size:14px;font-family:'Noto Sans SC',sans-serif;color:var(--text);line-height:1.6;background:transparent;min-height:45px;"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+          <button id="btnSendComment" onclick="sendComment()" style="background:var(--green);color:#fff;border:none;border-radius:18px;padding:7px 16px;font-size:12px;font-weight:600;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px;">
+            <span>📤</span> 发送
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments List (Scrollable Middle, takes available space) -->
+    <div id="commentsListContainer" style="flex:1;overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch;min-height:80px;">
+      <div id="commentsList">
+        <!-- Comments will be rendered here -->
+      </div>
+      <!-- Empty state -->
+      <div id="commentsEmpty" style="text-align:center;padding:24px 0;color:var(--text2);font-size:12px;display:none;">
+        💬 还没有评论，发条想法吧～
+      </div>
+    </div>
+
+    <!-- Timer & End Button (Fixed Bottom) -->
+    <div style="flex-shrink:0;padding:12px 16px 20px;background:linear-gradient(to top, var(--bg) 90%, transparent);display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <!-- Timer -->
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:500;">⏱️ 本次时长</div>
+        <div id="timerDisplay" style="font-size:48px;font-weight:900;color:var(--green);font-family:'Noto Sans SC',sans-serif;letter-spacing:-2px;line-height:1;text-shadow:0 4px 16px rgba(61,190,108,.3);">00:00</div>
+        <div style="font-size:10px;color:var(--text2);margin-top:4px;" id="timerSub">正在计时中...</div>
+      </div>
+
+      <!-- End Button -->
+      <button class="big-btn" id="btnEnd" onclick="showEndModal()" style="width:100px;height:100px;background:radial-gradient(circle at 38% 32%,#FF8A65,#E05C2A);box-shadow:0 0 0 6px rgba(224,92,42,.3),0 8px 32px rgba(224,92,42,.5),inset 0 2px 4px rgba(255,255,255,.3);">
+        <span class="btn-icon" style="font-size:40px;">🏁</span>
+        <span class="btn-label" style="font-size:14px;font-weight:900;color:#fff;letter-spacing:.1em;text-shadow:0 2px 4px rgba(0,0,0,.2);">结束</span>
+      </button>
+      <p class="hint-text" style="font-size:10px;margin:0;">点击结束本次记录</p>
+    </div>
+
+    <!-- End Modal -->
+    <div class="modal-overlay" id="modalEnd">
+      <div class="modal-box">
+        <span class="modal-emoji">🎉</span>
+        <h2>拉屎完成！</h2>
+        <div style="font-size:12px;color:var(--text2);text-align:center;margin-bottom:10px;">本次时长：<strong id="modalDuration" style="color:var(--accent);font-size:16px;">00:00</strong></div>
+        <textarea id="inputFeeling" placeholder="写点什么总结一下？（可选）" style="width:100%;border:2px solid var(--border);border-radius:14px;padding:12px 16px;font-size:14px;font-family:'Noto Sans SC',sans-serif;color:var(--text);resize:none;outline:none;background:var(--bg2);min-height:80px;transition:border-color .2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+        <button class="modal-btn primary" onclick="finishPoop()" style="margin-top:12px;">保存记录</button>
+        <button class="modal-btn secondary" onclick="closeEndModal()">取消</button>
+      </div>
+    </div>
+
+    <div style="padding:4px 0 16px;text-align:center;">
+      <div class="site-credit">由 lzpeng723 制作</div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalDetail" onclick="closeDetailModal(event)">
+    <div class="modal-box" style="max-height:70vh;overflow-y:auto;" onclick="event.stopPropagation()">
+      <span class="modal-emoji">🚽</span>
+      <h2>拉屎详情</h2>
+      <div id="detailContent" style="text-align:left;margin:16px 0;">
+        <!-- Content injected here -->
+      </div>
+      <button class="modal-btn secondary" onclick="closeDetailModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Config ──
+const STORE_KEY = 'poop_records_v3';
+const NAME_KEY  = 'poop_name_v2';
+const START_KEY = 'poop_start_time';
+
+// ── Helpers ──
+function loadRecords() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; }
+}
+function saveRecords(arr) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+}
+function loadName() { return localStorage.getItem(NAME_KEY) || ''; }
+function saveNameToStorage(name) { localStorage.setItem(NAME_KEY, name); }
+
+// ── Update Status Bar Clock ──
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('statusTime');
+  if (el) el.textContent = `${h}:${m}`;
+
+  const greets = ['🌙 凌晨好','🌅 早上好','☀️ 上午好','🌤️ 中午好','🌇 下午好','🌙 晚上好','🌃 夜深了'];
+  const hour = now.getHours();
+  let idx = Math.floor(hour / 4);
+  const greetEl = document.getElementById('greeting');
+  if (greetEl) {
+    const greetSpan = greetEl.querySelector('span:first-child');
+    if (greetSpan) greetSpan.textContent = greets[idx] || '你好';
+  }
+  // Update page 2 greeting too
+  const greetEl2 = document.getElementById('greeting2');
+  if (greetEl2) {
+    const greetSpan2 = greetEl2.querySelector('span:first-child');
+    if (greetSpan2) greetSpan2.textContent = greets[idx] || '你好';
+  }
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ── Greeting Name ──
+function getName() {
+  const name = loadName();
+  if (!name) return '';
+  return name;
+}
+
+// ── Streak Calc ──
+function calcStreak(records) {
+  if (!records.length) return 0;
+  const dates = [...new Set(records.map(r => r.dateStr))].sort().reverse();
+  const today = new Date(); today.setHours(0,0,0,0);
+  let streak = 0;
+  for (let i = 0; i < dates.length; i++) {
+    const d = new Date(dates[i]); d.setHours(0,0,0,0);
+    const expected = new Date(today); expected.setDate(today.getDate() - i);
+    if (d.toDateString() === expected.toDateString()) streak++;
+    else break;
+  }
+  return streak;
+}
+
+// ── Render Records ──
+function renderRecords() {
+  const records = loadRecords();
+  const area = document.getElementById('recordsArea');
+  const statTotal = document.getElementById('statTotal');
+  const statStreak = document.getElementById('statStreak');
+  if (statTotal) statTotal.textContent = records.length;
+  if (statStreak) statStreak.textContent = calcStreak(records);
+
+  if (!records.length) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-emoji">🚽</div>
+        <p>还没有记录哦～<br/>点击下方按钮开始第一次打卡！</p>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = records.map((r, i) => {
+    // Handle both old format (single comment) and new format (comments array)
+    const comments = r.comments || (r.comment ? [{text: r.comment}] : []);
+    const commentCount = comments.length;
+    const firstComment = comments[0]?.text || '';
+
+    // Format full datetime
+    const fullDateTime = r.fullDateTime || `${r.dateStr} ${r.fullTime || r.timeStr}`;
+
+    return `
+    <div class="record-card" onclick="showDetail(${i})" style="cursor:pointer;">
+      <div class="rc-top">
+        <span class="rc-person">${escHtml(r.person)}</span>
+        <span class="rc-date">${fullDateTime}</span>
+      </div>
+      <div class="rc-time"><strong style="color:var(--accent);">${r.duration}</strong></div>
+      ${commentCount > 0 ? `<div class="rc-comment"><span class="rc-emoji">💬</span>${escHtml(truncate(firstComment, 25))}${commentCount > 1 ? ` <span style="color:var(--green);font-size:11px;">+${commentCount-1}</span>` : ''}</div>` : ''}
+      ${r.feeling ? `<div class="rc-comment"><span class="rc-emoji">📝</span>${escHtml(truncate(r.feeling, 25))}</div>` : ''}
+      <div class="rc-footer">
+        <span style="font-size:11px;color:var(--text2);">💩 第 ${records.length - i} 次</span>
+        <button class="rc-delete" onclick="event.stopPropagation();deleteRecord(${i})">🗑️ 删除</button>
+      </div>
+    </div>`
+  }).join('');
+}
+
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function truncate(str, len) {
+  if (!str) return '';
+  return str.length > len ? str.slice(0, len) + '...' : str;
+}
+
+// ── Name Modal ──
+function showNameModal() {
+  document.getElementById('modalName').classList.add('show');
+  setTimeout(() => document.getElementById('inputName').focus(), 300);
+}
+function saveName() {
+  const name = document.getElementById('inputName').value.trim();
+  if (!name) { alert('请输入名字～'); return; }
+  saveNameToStorage(name);
+  document.getElementById('modalName').classList.remove('show');
+  // Save name, then go to recording
+  startPoop();
+}
+
+// ── Start ──
+function startPoop() {
+  const name = loadName();
+  if (!name) {
+    showNameModal();
+    return;
+  }
+  sessionStorage.setItem(START_KEY, Date.now());
+  sessionStorage.removeItem(COMMENTS_KEY);
+  document.getElementById('inputComment').value = '';
+  renderTempComments();
+  document.getElementById('pageHome').style.display = 'none';
+  document.getElementById('pageRecord').style.display = 'flex';
+  startTimer();
+}
+
+// ── Go Back Home ──
+function goBackHome() {
+  if (confirm('确定要返回首页吗？当前记录将不会保存。')) {
+    clearInterval(timerInterval);
+    sessionStorage.removeItem(START_KEY);
+    sessionStorage.removeItem(COMMENTS_KEY);
+    document.getElementById('pageRecord').style.display = 'none';
+    document.getElementById('pageHome').style.display = 'flex';
+    document.getElementById('inputComment').value = '';
+    document.getElementById('inputFeeling').value = '';
+    renderRecords();
+  }
+}
+
+// ── Timer ──
+let timerInterval = null;
+function startTimer() {
+  const startTime = parseInt(sessionStorage.getItem(START_KEY) || Date.now());
+  const disp = document.getElementById('timerDisplay');
+  const sub  = document.getElementById('timerSub');
+
+  function tick() {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2,'0');
+    const s = String(elapsed % 60).padStart(2,'0');
+    disp.textContent = `${m}:${s}`;
+    if (elapsed < 60) sub.textContent = '🚽 专注中...';
+    else if (elapsed < 300) sub.textContent = '💪 状态不错！';
+    else if (elapsed < 600) sub.textContent = '😌 享受中...';
+    else sub.textContent = '🏆 资深选手！';
+  }
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function getElapsed() {
+  const startTime = parseInt(sessionStorage.getItem(START_KEY) || Date.now());
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+  return { elapsed, str: `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`, m, s };
+}
+
+// ── End Modal ──
+function showEndModal() {
+  clearInterval(timerInterval);
+  const { str } = getElapsed();
+  document.getElementById('modalDuration').textContent = str;
+  document.getElementById('modalEnd').classList.add('show');
+  setTimeout(() => document.getElementById('inputFeeling').focus(), 300);
+}
+function closeEndModal() {
+  document.getElementById('modalEnd').classList.remove('show');
+  startTimer(); // resume timer
+}
+
+// ── Finish ──
+function finishPoop() {
+  const feeling = document.getElementById('inputFeeling').value.trim();
+  // Get all comments from sessionStorage
+  const comments = loadTempComments();
+  const currentComment = document.getElementById('inputComment').value.trim();
+
+  // Add current unsent comment if any
+  if (currentComment) {
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    comments.push({ text: currentComment, time: timeStr, ts: Date.now() });
+  }
+
+  const { str } = getElapsed();
+  const startTime = parseInt(sessionStorage.getItem(START_KEY));
+  const startDate = new Date(startTime);
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth()+1).padStart(2,'0');
+  const day = String(now.getDate()).padStart(2,'0');
+  const hours = String(startDate.getHours()).padStart(2,'0');
+  const minutes = String(startDate.getMinutes()).padStart(2,'0');
+  const seconds = String(startDate.getSeconds()).padStart(2,'0');
+
+  const dateStr = `${year}年${month}月${day}日`;
+  const timeStr = `${hours}:${minutes}`;
+  const fullTime = `${hours}:${minutes}:${seconds}`;
+  const fullDateTime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+  const records = loadRecords();
+  records.unshift({
+    person: loadName(),
+    dateStr,
+    timeStr,
+    fullTime,
+    fullDateTime,
+    duration: str,
+    comments: comments,  // Array of comments
+    feeling: feeling,
+    ts: startTime
+  });
+  saveRecords(records);
+
+  sessionStorage.removeItem(START_KEY);
+  sessionStorage.removeItem(COMMENTS_KEY);
+  document.getElementById('modalEnd').classList.remove('show');
+
+  // Return to home
+  document.getElementById('pageRecord').style.display = 'none';
+  document.getElementById('pageHome').style.display = 'flex';
+  document.getElementById('inputComment').value = '';
+  document.getElementById('inputFeeling').value = '';
+  renderRecords();
+}
+
+// ── Comments Management ──
+const COMMENTS_KEY = 'poop_temp_comments';
+
+function loadTempComments() {
+  try {
+    return JSON.parse(sessionStorage.getItem(COMMENTS_KEY)) || [];
+  } catch { return []; }
+}
+function saveTempComments(comments) {
+  sessionStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+}
+
+function renderTempComments() {
+  const comments = loadTempComments();
+  const container = document.getElementById('commentsList');
+  const emptyEl = document.getElementById('commentsEmpty');
+  if (!container) return;
+
+  if (!comments.length) {
+    container.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  container.innerHTML = `
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px;padding-left:4px;">📝 已发送的评论 (${comments.length})</div>
+    ${comments.map((c, i) => `
+      <div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 12px rgba(44,36,22,.06);border:1px solid rgba(44,36,22,.06);animation:fadeIn .3s ease;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="font-size:13px;color:var(--text);line-height:1.5;flex:1;word-break:break-all;">${escHtml(c.text)}</div>
+          <button onclick="deleteTempComment(${i})" style="background:none;border:none;color:#ccc;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:4px;flex-shrink:0;">✕</button>
+        </div>
+        <div style="font-size:10px;color:var(--text2);margin-top:6px;text-align:right;">${c.time}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function deleteTempComment(idx) {
+  const comments = loadTempComments();
+  comments.splice(idx, 1);
+  saveTempComments(comments);
+  renderTempComments();
+}
+
+// ── Send Comment ──
+function sendComment() {
+  const input = document.getElementById('inputComment');
+  const comment = input.value.trim();
+  if (!comment) {
+    alert('请先输入评论内容～');
+    return;
+  }
+
+  // Add to comments array
+  const comments = loadTempComments();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth()+1).padStart(2,'0');
+  const day = String(now.getDate()).padStart(2,'0');
+  const hours = String(now.getHours()).padStart(2,'0');
+  const minutes = String(now.getMinutes()).padStart(2,'0');
+  const seconds = String(now.getSeconds()).padStart(2,'0');
+  const fullDateTime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+  comments.push({
+    text: comment,
+    time: fullDateTime,
+    ts: Date.now()
+  });
+
+  saveTempComments(comments);
+
+  // Clear input and re-render
+  input.value = '';
+  renderTempComments();
+}
+
+// ── Detail Modal ──
+function showDetail(idx) {
+  const records = loadRecords();
+  const r = records[idx];
+  if (!r) return;
+
+  // Handle both old and new format
+  const comments = r.comments || (r.comment ? [{text: r.comment, time: ''}] : []);
+
+  const content = document.getElementById('detailContent');
+  const fullDateTime = r.fullDateTime || `${r.dateStr} ${r.fullTime || r.timeStr}`;
+  content.innerHTML = `
+    <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">👤 打卡人</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);">${escHtml(r.person)}</div>
+    </div>
+    <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">📅 时间</div>
+      <div style="font-size:15px;color:var(--text);">${fullDateTime}</div>
+    </div>
+    <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">⏱️ 时长</div>
+      <div style="font-size:18px;font-weight:700;color:var(--accent);">${r.duration}</div>
+    </div>
+    ${comments.length ? `
+    <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">💬 评论 (${comments.length})</div>
+      ${comments.map((c, i) => `
+        <div style="font-size:14px;color:var(--text);line-height:1.6;background:var(--bg2);padding:10px 12px;border-radius:10px;margin-bottom:8px;">
+          <div>${escHtml(c.text)}</div>
+          ${c.time ? `<div style="font-size:10px;color:var(--text2);margin-top:4px;text-align:right;">${c.time}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${r.feeling ? `
+    <div style="margin-bottom:12px;">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">📝 最终感想</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.6;background:var(--bg2);padding:10px 12px;border-radius:10px;">${escHtml(r.feeling)}</div>
+    </div>` : ''}
+  `;
+  document.getElementById('modalDetail').classList.add('show');
+}
+function closeDetailModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('modalDetail').classList.remove('show');
+}
+
+// ── Delete ──
+function deleteRecord(idx) {
+  if (!confirm('删除这条记录？')) return;
+  const records = loadRecords();
+  records.splice(idx, 1);
+  saveRecords(records);
+  renderRecords();
+}
+
+// ── Init ──
+function init() {
+  renderRecords();
+  // If we were mid-session, resume
+  if (sessionStorage.getItem(START_KEY)) {
+    document.getElementById('pageHome').style.display = 'none';
+    document.getElementById('pageRecord').style.display = 'flex';
+    renderTempComments();
+    startTimer();
+  }
+}
+
+// ── Update Greeting Time ──
+function updateGreetingTime() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth()+1).padStart(2,'0');
+  const day = String(now.getDate()).padStart(2,'0');
+  const hours = String(now.getHours()).padStart(2,'0');
+  const minutes = String(now.getMinutes()).padStart(2,'0');
+  const seconds = String(now.getSeconds()).padStart(2,'0');
+  const timeStr = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+  const el = document.getElementById('greetingTime');
+  if (el) el.textContent = timeStr;
+
+  const el2 = document.getElementById('greetingTime2');
+  if (el2) el2.textContent = timeStr;
+}
+
+// Update time every second
+setInterval(updateGreetingTime, 1000);
+updateGreetingTime();
+
+init();
+</script>
+</body>
+</html>
